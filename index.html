@@ -81,8 +81,15 @@
   <section id="slot" class="verborgen">
     <p>Vul het wachtwoord in. Je krijgt het van Willem.</p>
     <input id="ww" type="password" autocomplete="off" inputmode="text" aria-label="Wachtwoord">
+    <button class="klein dos" id="wwToon" type="button">Wachtwoord tonen</button>
     <button class="knop hoofd" id="open">Openen</button>
     <p class="fout" id="fout"></p>
+    <div id="hulp" class="kaart verborgen">
+      <b>Lukt het niet?</b>
+      <p>Gebruik het wachtwoord uit het <b style="display:inline">laatste</b> WhatsApp-bericht met het wachtwoord: kopieer het en plak het hierboven. Met &lsquo;Wachtwoord tonen&rsquo; zie je of er een typfout in zit.</p>
+      <a class="knop hoofd" id="hulpMail">Wachtwoord opnieuw aanvragen<small>Er opent een mail aan Willem. Druk daar zelf op verzenden.</small></a>
+      <p class="uitleg">Opent er geen mail? Mail dan naar willem.kolthof@humanitas-noord.nl met als onderwerp: Wachtwoord Thuisadministratie-app</p>
+    </div>
   </section>
   <section id="lijst" class="verborgen">
     <div id="tkblok">
@@ -660,6 +667,25 @@ async function laadToken(token, sleutel) {
   if (c) { try { return { g: JSON.parse(c), offline: true }; } catch (e) {} }
   throw bestand === "onbekend" ? "onbekend" : "verbinding";
 }
+// inloghulp: na 3 keer een verkeerd wachtwoord kan de vrijwilliger het per mail opnieuw aanvragen (het getypte wachtwoord gaat nooit mee)
+const MAX_FOUT = 3;
+function foutAantal(token) { return parseInt(lees("tk_fout:" + token), 10) || 0; }
+function hulpTonen(token) {
+  const code = String(token || "").slice(0, 8);
+  const onderwerp = "Wachtwoord Thuisadministratie-app aanvragen" + (code ? " (code " + code + ")" : "");
+  const tekst = "Hoi Willem,\n\nHet inloggen in de Thuisadministratie-app lukt niet. Wil je mij het wachtwoord opnieuw sturen?\n\n" + (code ? "Code: " + code + "\n\n" : "") + "Groet,\n";
+  $("hulpMail").href = "mailto:" + AFMELD_MAIL + "?subject=" + encodeURIComponent(onderwerp) + "&body=" + encodeURIComponent(tekst);
+  $("hulp").classList.toggle("verborgen", foutAantal(token) < MAX_FOUT);
+}
+function foutTellen(token) { schrijf("tk_fout:" + token, String(foutAantal(token) + 1)); hulpTonen(token); }
+function foutWissen(token) { schrijf("tk_fout:" + token, "0"); $("hulp").classList.add("verborgen"); }
+$("wwToon").onclick = () => {
+  const zichtbaar = $("ww").type === "password";
+  $("ww").type = zichtbaar ? "text" : "password";
+  $("wwToon").textContent = zichtbaar ? "Wachtwoord verbergen" : "Wachtwoord tonen";
+};
+function wwLeeg() { $("ww").value = ""; $("ww").type = "password"; $("wwToon").textContent = "Wachtwoord tonen"; $("fout").textContent = ""; }
+
 async function startToken(token) {
   const sleutelNaam = "tk_key:" + PERIODE + ":" + token;
   const toonResultaat = r => {
@@ -672,14 +698,20 @@ async function startToken(token) {
     catch (e) { if (e === "onbekend") { toon("leeg"); return; } if (e === "verbinding") { toon("leeg"); $("leeg").querySelector("p").textContent = "Geen verbinding. Probeer het later opnieuw."; return; } }
   }
   toon("slot");
+  hulpTonen(token);
+  let bezig = false;
   const probeer = async () => {
+    if (bezig || !$("ww").value.trim()) return;
+    bezig = true;
     try {
       const sleutel = await sleutelUitWachtwoord($("ww").value, token);
       const r = await laadToken(token, sleutel);
-      schrijf(sleutelNaam, hex(sleutel)); $("ww").value = ""; toonResultaat(r);
+      schrijf(sleutelNaam, hex(sleutel)); wwLeeg(); foutWissen(token); toonResultaat(r);
     } catch (e) {
+      if (e === "ww") foutTellen(token);
       $("fout").textContent = e === "ww" ? "Dit wachtwoord klopt niet." : e === "onbekend" ? "Deze app-link klopt niet (meer). Vraag Willem om een nieuwe." : "Geen verbinding. Probeer het later opnieuw.";
     }
+    bezig = false;
   };
   $("open").onclick = probeer;
   $("ww").onkeydown = e => { if (e.key === "Enter") probeer(); };
@@ -696,10 +728,12 @@ async function start() {
   if (!g) { toon("leeg"); return; }
   if (lees("tk_slot") === PERIODE + ":" + WW_HASH) { lijst(g); return; }
   toon("slot");
+  hulpTonen("");
   const probeer = async () => {
+    if (!$("ww").value.trim()) return;
     const h = await sha(ZOUT + $("ww").value.trim().toLowerCase());
-    if (h === WW_HASH) { schrijf("tk_slot", PERIODE + ":" + WW_HASH); $("ww").value = ""; lijst(g); }
-    else { $("fout").textContent = "Dit wachtwoord klopt niet."; }
+    if (h === WW_HASH) { schrijf("tk_slot", PERIODE + ":" + WW_HASH); wwLeeg(); foutWissen(""); lijst(g); }
+    else { $("fout").textContent = "Dit wachtwoord klopt niet."; foutTellen(""); }
   };
   $("open").onclick = probeer;
   $("ww").onkeydown = e => { if (e.key === "Enter") probeer(); };

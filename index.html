@@ -70,6 +70,20 @@
   .keuzes input { width:auto; margin:0 10px 0 0; }
   textarea { width:100%; font-size:18px; padding:12px; border:1px solid var(--rand); border-radius:12px; font-family:inherit; }
   .tekort { display:block; color:#8a5a00; font-size:14px; margin-top:2px; }
+  /* lijst 312: nalopen (toestemming + overeenkomst belasting) en kenniscentrum */
+  .blok { background:#fff; border:2px solid #e0a63a; border-radius:14px; padding:12px 12px 2px; margin:0 0 14px; }
+  .blok h3 { margin:0 0 2px; font-size:19px; }
+  .blok .st { color:#8a5a00; font-size:15px; margin:0 0 10px; }
+  .chips { margin:0 0 8px; }
+  .chips button { display:inline-block; margin:0 6px 8px 0; padding:8px 12px; border-radius:10px; border:1px solid var(--rand); background:#fff; font-size:15px; font-family:inherit; color:var(--tekst); cursor:pointer; }
+  .chips button.aan { background:var(--groen); color:#fff; border-color:var(--groen); font-weight:700; }
+  .kv { background:#fff; border:1px solid var(--rand); border-radius:12px; margin:0 0 8px; }
+  .kv button { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; background:none; border:none; padding:13px 14px; font-size:17px; font-family:inherit; color:var(--tekst); cursor:pointer; }
+  .kv button span:last-child { color:var(--groen); font-weight:700; }
+  .kv .a { padding:0 14px 12px; font-size:16px; line-height:1.45; color:#2e3a3a; white-space:pre-line; word-break:break-word; }
+  .kv .a a { color:var(--groen); }
+  .kv .c { display:block; color:var(--zacht); font-size:13px; margin-top:6px; }
+  select { width:100%; font-size:18px; padding:12px; border:1px solid var(--rand); border-radius:12px; margin:4px 0 12px; background:#fff; font-family:inherit; }
 </style>
 </head>
 <body>
@@ -104,6 +118,7 @@
     </div>
     <h2>Handig</h2>
     <a class="knop verborgen" id="profiel" target="_blank" rel="noopener">Mijn vrijwilligersprofiel invullen<small>Nog niet ingevuld: daarmee krijg je hulpvragen die bij je passen</small></a>
+    <button class="knop" id="kbKnop" type="button">Kenniscentrum<small>Zoek een antwoord of stel je vraag (toeslagen, regelingen, zorgverzekering, Noodfonds energie&hellip;)</small></button>
     <a class="knop" href="werkwijze.pdf" target="_blank" rel="noopener">Hoe werkt het?<small>Werkwijze nieuwe hulpvraag (pdf)</small></a>
     <p class="uitleg" id="bijgewerkt"></p>
     <p class="uitleg">Nieuwe hulpvragen krijg je per mail. Reageer met Beantwoorden en laat het nummer HV-&hellip; in het onderwerp staan.</p>
@@ -112,6 +127,35 @@
   <section id="leeg" class="verborgen">
     <p>Deze app kent je gegevens nog niet.</p>
     <p class="uitleg">Open de app-link uit de mail van Willem, dan staan je gegevens erin.</p>
+  </section>
+  <section id="kennis" class="verborgen">
+    <button class="knop" id="kbTerug" type="button">&larr; Terug naar de lijst</button>
+    <h2>Kenniscentrum</h2>
+    <input id="kbZoek" type="search" autocomplete="off" aria-label="Zoeken in het kenniscentrum" placeholder="Zoek, bijv. zorgtoeslag, Leergeld, energie">
+    <div class="chips" id="kbChips"></div>
+    <div id="kbLijst"></div>
+    <p class="uitleg" id="kbInfo"></p>
+    <h2>Staat je vraag er niet bij?</h2>
+    <p class="uitleg" style="margin-top:0">Typ je vraag. Er opent een mail aan Willem; verstuur die zelf. Het antwoord krijg je per mail, en goede antwoorden komen daarna in het kenniscentrum. Zet geen achternaam of adres van een deelnemer in je vraag.</p>
+    <textarea id="kbVraag" rows="3" aria-label="Je vraag voor het kenniscentrum"></textarea>
+    <button class="knop hoofd" id="kbVraagMail" type="button" style="margin-top:10px">Vraag mailen aan Willem<small>Je mailapp opent met een kant-en-klare mail</small></button>
+    <p class="fout" id="kbVraagFout"></p>
+    <h2>Moet er iets naar de gemeente of een organisatie?</h2>
+    <p class="uitleg" style="margin-top:0">Contact met de gemeente en organisaties loopt via Willem. Geef hier door wat er moet gebeuren; Willem neemt contact op en laat het je weten.</p>
+    <select id="kbDn" aria-label="Over welke deelnemer"></select>
+    <select id="kbOrg" aria-label="Aan wie">
+      <option value="">Aan wie moet het?</option>
+      <option>Gemeente Tynaarlo (Sociaal Team)</option>
+      <option>Belastingdienst of Dienst Toeslagen</option>
+      <option>Noodfonds Energie</option>
+      <option>Stichting Leergeld</option>
+      <option>Zorgverzekeraar of CAK</option>
+      <option>Klussendienst Neie Naober</option>
+      <option>Andere organisatie (zie mijn tekst)</option>
+    </select>
+    <textarea id="kbDoor" rows="3" aria-label="Wat moet er gebeuren" placeholder="Wat moet er gebeuren?"></textarea>
+    <button class="knop hoofd" id="kbDoorMail" type="button" style="margin-top:10px">Doorgeven aan Willem<small>Je mailapp opent met een kant-en-klare mail; verstuur die zelf</small></button>
+    <p class="fout" id="kbDoorFout"></p>
   </section>
   <section id="dossier" class="verborgen dk">
     <button class="knop" id="dosTerug" type="button">&larr; Terug naar de lijst</button>
@@ -151,12 +195,26 @@
   </section>
   <section id="opname" class="verborgen">
     <button class="knop" id="opTerug" type="button">&larr; Terug naar de lijst</button>
-    <h2>Toestemming vastleggen: <span id="opNaam"></span></h2>
-    <p class="uitleg">Voor deze deelnemer is nog geen toestemmingsverklaring binnen. Kies hoe de toestemming wordt vastgelegd.</p>
+    <h2 id="opKop">Eerst even nalopen: <span id="opNaam"></span></h2>
     <div id="opKeuze">
-      <button class="knop hoofd" id="opKiesOpname" type="button">Mondeling akkoord opnemen<small>De deelnemer geeft mondeling toestemming; je neemt dat op met je telefoon</small></button>
-      <a class="knop" id="opOverslaan">Ik leg de toestemming later vast<small>Overslaan: ga direct verder naar de terugkoppeling.</small></a>
-      <a class="knop" id="opKiesTekenen">Een getekende verklaring<small>De deelnemer tekent de verklaring, zoals altijd. Ga verder naar de terugkoppeling.</small></a>
+      <p class="uitleg">Voor deze deelnemer ontbreekt nog iets. Regel het nu, of later: je kunt altijd door naar de terugkoppeling.</p>
+      <div class="blok" id="blokT">
+        <h3>Toestemmingsverklaring</h3>
+        <p class="st">Nog niet binnen</p>
+        <button class="knop hoofd" id="opKiesOpname" type="button">Mondeling akkoord opnemen<small>De deelnemer geeft mondeling toestemming; je neemt dat op met je telefoon</small></button>
+        <button class="knop" id="opFotoT" type="button">Getekende verklaring: foto sturen<small>De deelnemer heeft op papier getekend; maak een foto en stuur die naar de co&ouml;rdinator</small></button>
+      </div>
+      <div class="blok" id="blokS">
+        <h3>Samenwerkingsovereenkomst belasting</h3>
+        <p class="st">Nog niet binnen &middot; hoort bij hulp bij belastingaangifte of toeslagen</p>
+        <button class="knop hoofd" id="opKiesOpnameS" type="button">Mondeling akkoord opnemen<small>Je legt de overeenkomst kort uit en neemt het akkoord op met je telefoon</small></button>
+        <button class="knop" id="opFotoS" type="button">Getekende overeenkomst: foto sturen<small>De deelnemer heeft op papier getekend; maak een foto en stuur die naar de co&ouml;rdinator</small></button>
+      </div>
+      <input id="opFotoKies" type="file" accept="image/*,application/pdf" class="verborgen">
+      <div id="opFotoKlaar" class="kaart verborgen"><b id="opFotoTitel"></b><p id="opFotoMelding" style="margin:6px 0 10px"></p>
+        <button class="knop" id="opFotoRef" type="button" style="margin-bottom:6px">Naam en referentienummer kopi&euml;ren<small id="opFotoRefTekst"></small></button>
+        <p class="uitleg" style="margin:0">Lukt delen niet? Mail de foto aan <b style="display:inline">willem.kolthof@humanitas-noord.nl</b> met het referentienummer in het onderwerp. Verwijder de foto daarna van je telefoon.</p></div>
+      <a class="knop hoofd" id="opVerderKeuze">Verder naar de terugkoppeling<small>Kan ook als nog niet alles binnen is: dan leg je het later vast</small></a>
     </div>
     <div id="opWerk" class="verborgen">
     <p class="uitleg">Liever toch een getekende verklaring? Ga dan onderaan gewoon verder naar de terugkoppeling.</p>
@@ -215,7 +273,8 @@
     </div>
 
     <h2>Daarna</h2>
-    <a class="knop hoofd" id="opVerder">Terugkoppeling deelnemer<small>Opname gemaild, of de deelnemer tekent liever toch een verklaring: ga dan gewoon verder</small></a>
+    <button class="knop" id="opNogIets" type="button">&larr; Terug naar nalopen<small>Bijvoorbeeld om ook de andere verklaring vast te leggen</small></button>
+    <a class="knop hoofd" id="opVerder">Terugkoppeling deelnemer<small>Opname gemaild, of de deelnemer tekent liever toch op papier: ga dan gewoon verder</small></a>
     </div>
   </section>
 </main>
@@ -253,7 +312,7 @@ async function sha(s) {
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-function toon(id) { ["slot", "lijst", "leeg", "opname", "afmeld", "dossier"].forEach(s => $(s).classList.toggle("verborgen", s !== id)); }
+function toon(id) { ["slot", "lijst", "leeg", "opname", "afmeld", "dossier", "kennis"].forEach(s => $(s).classList.toggle("verborgen", s !== id)); }
 
 function voornaam(v) { return String(v).trim().split(" ")[0]; }
 
@@ -317,10 +376,12 @@ function deelnemerKnop(g, dn, metToestemming) {
   a.addEventListener("click", e => setTimeout(() => { if (!e.defaultPrevented) naFormulier(g); }, 0));   // niet bij de tussenstap naar het opnamescherm
   a.append(p[0]);
   if (p[1]) { const s = document.createElement("small"); s.textContent = p[1]; a.append(s); }
-  if (metToestemming && Array.isArray(g.z) && g.z.indexOf(dn) >= 0) {
-    const t = document.createElement("small"); t.className = "tekort"; t.textContent = "Toestemming nog niet binnen"; a.append(t);
-    a.onclick = e => { e.preventDefault(); toonOpname(g, dn); };
-  }
+  // lijst 312: z = toestemming nog niet binnen, s = samenwerkingsovereenkomst belasting nog niet binnen; dan eerst het nalopen-scherm
+  const mistT = metToestemming && Array.isArray(g.z) && g.z.indexOf(dn) >= 0;
+  const mistS = metToestemming && Array.isArray(g.s) && g.s.indexOf(dn) >= 0;
+  if (mistT) { const t = document.createElement("small"); t.className = "tekort"; t.textContent = "Toestemming nog niet binnen"; a.append(t); }
+  if (mistS) { const t = document.createElement("small"); t.className = "tekort"; t.textContent = "Overeenkomst belasting nog niet binnen"; a.append(t); }
+  if (mistT || mistS) a.onclick = e => { e.preventDefault(); toonOpname(g, dn); };
   return a;
 }
 
@@ -366,6 +427,7 @@ function lijst(g) {
   $("andereNaam").onkeydown = e => { if (e.key === "Enter") ga(); };
   // profielknop alleen als het profiel nog niet is ingevuld
   if (g.p === 0) { $("profiel").href = PROFIEL; $("profiel").classList.remove("verborgen"); }
+  $("kbKnop").onclick = () => toonKennis(g);
   toon("lijst");
 }
 
@@ -453,7 +515,8 @@ function opStatus(t) { $("opstatus").textContent = t; }
 function opMeld(t) { $("opmelding").textContent = t; opStatus(t); }
 function opStopStream() { if (op.stream) { op.stream.getTracks().forEach(t => t.stop()); op.stream = null; } if (op.timer) { clearInterval(op.timer); op.timer = null; } }
 // kenmerk van de opname: onderwerp van de mail en tekst om te plakken (Excel herkent "- Ref HV-nummer" in het onderwerp)
-function opKenmerk() { return "Toestemmingsopname - Ref " + op.hv + (op.naam ? " (" + op.naam + ")" : ""); }
+// lijst 312: op.soort "t" = toestemmingsverklaring, "s" = samenwerkingsovereenkomst belasting (Excel herkent "Overeenkomstopname - Ref ...")
+function opKenmerk() { return (op.soort === "s" ? "Overeenkomstopname" : "Toestemmingsopname") + " - Ref " + op.hv + (op.naam ? " (" + op.naam + ")" : ""); }
 function opReset() {
   opStopStream();
   if (op.rec && op.rec.state !== "inactive") { op.rec.onstop = null; try { op.rec.stop(); } catch (e) {} }
@@ -490,6 +553,51 @@ const TAAL_TEKST = {
   }
 };
 const TAAL_NL = {};
+// lijst 312: voorleestekst samenwerkingsovereenkomst belastingaangifte / toeslagen (zelfde inhoud als de pdf uit Excel, in gewone woorden)
+const TEKST_S = {
+  nl: {
+    d1: '<p class="wie">Vrijwilliger</p>' +
+      '<p>Ik help u met uw belastingaangifte en/of uw toeslagen. Humanitas heeft daarvoor een samenwerkingsovereenkomst. Ik leg kort uit wat erin staat.</p>' +
+      '<p>Ik help u als vrijwilliger van Humanitas, niet als belastingadviseur. Ik doe mijn best, maar ik kan geen resultaat beloven.</p>' +
+      '<p>De aangifte of de toeslag wordt gemaakt met de gegevens die u zelf aanlevert. U blijft zelf verantwoordelijk voor de juistheid en volledigheid van die gegevens en voor wat er wordt ingediend.</p>' +
+      '<p>Voordat er iets wordt verstuurd, kijken we het samen na. Er wordt pas ingediend als u het heeft gecontroleerd en akkoord bent.</p>' +
+      '<p>Humanitas en de vrijwilliger zijn niet aansprakelijk voor schade door gegevens die niet kloppen, niet compleet zijn of te laat komen, door uw eigen keuzes, of door veranderingen in de regels van de Belastingdienst. Alleen bij opzet of grove nalatigheid kan dat anders zijn.</p>' +
+      '<p>Voordat we verdergaan, wil ik u vragen of u ermee akkoord gaat dat we het volgende deel opnemen om uw akkoord vast te leggen.</p>' +
+      '<p class="wie">Deelnemer</p><p>"Ja, daar ga ik mee akkoord."</p>' +
+      '<p class="wie">Vrijwilliger</p><p>Dank u wel. Dan start ik nu de opname.</p>' +
+      '<p class="wie">Ga nu naar deel 2 en druk op Opname starten</p>',
+    d2: '<p class="wie">Vrijwilliger</p>' +
+      '<p>Vandaag is het <b class="opdat"></b>. Mijn naam is <b class="opvw"></b>, vrijwilliger bij Humanitas Thuisadministratie. Ik spreek met <b class="opdn"></b>. Het nummer is <b class="ophv"></b>.</p>' +
+      '<p>Gaat u ermee akkoord dat we dit gesprek opnemen om uw akkoord met de samenwerkingsovereenkomst vast te leggen?</p>' +
+      '<p class="wie">Deelnemer</p><p>"Ja, daar ga ik mee akkoord."</p>' +
+      '<p class="wie">Vrijwilliger</p>' +
+      '<p>Ik heb u de samenwerkingsovereenkomst voor de belastingaangifte en toeslagen uitgelegd. Gaat u ermee akkoord dat u zelf verantwoordelijk blijft voor uw gegevens en voor wat er wordt ingediend, dat u alles controleert en goedkeurt voordat het wordt verstuurd, en dat Humanitas en de vrijwilliger niet aansprakelijk zijn, zoals ik heb uitgelegd?</p>' +
+      '<p class="wie">Deelnemer</p><p>"Ja, daar ga ik mee akkoord."</p>' +
+      '<p class="wie">Vrijwilliger</p><p>Dank u wel. Hiermee is uw mondelinge akkoord met de samenwerkingsovereenkomst vastgelegd.</p>' +
+      '<p class="wie">Stop daarna de opname</p>'
+  },
+  en: {
+    d1: '<p class="wie">Volunteer</p>' +
+      '<p>I will help you with your tax return and/or your benefits (toeslagen). Humanitas has a cooperation agreement for this. I will briefly explain what it says.</p>' +
+      '<p>I help you as a Humanitas volunteer, not as a tax adviser. I do my best, but I cannot promise a result.</p>' +
+      '<p>The tax return or benefit application is made with the information you provide yourself. You remain responsible for that information being correct and complete, and for what is submitted.</p>' +
+      '<p>Before anything is sent, we check it together. Nothing is submitted until you have checked it and agree.</p>' +
+      '<p>Humanitas and the volunteer are not liable for damage caused by information that is incorrect, incomplete or late, by your own choices, or by changes in the rules of the Tax Administration, except in case of intent or gross negligence.</p>' +
+      '<p>Before we continue, I would like to ask whether you agree that we record the next part to document your agreement.</p>' +
+      '<p class="wie">Participant</p><p>"Yes, I agree."</p>' +
+      '<p class="wie">Volunteer</p><p>Thank you. I will now start the recording.</p>' +
+      '<p class="wie">Ga nu naar deel 2 en druk op Opname starten</p>',
+    d2: '<p class="wie">Volunteer</p>' +
+      '<p>Today is <b class="opdat"></b>. My name is <b class="opvw"></b>, volunteer at Humanitas Home Administration. I am speaking with <b class="opdn"></b>. The number is <b class="ophv"></b>.</p>' +
+      '<p>Do you agree that we record this conversation to document your agreement with the cooperation agreement?</p>' +
+      '<p class="wie">Participant</p><p>"Yes, I agree."</p>' +
+      '<p class="wie">Volunteer</p>' +
+      '<p>I have explained the cooperation agreement for the tax return and benefits. Do you agree that you remain responsible for your information and for what is submitted, that you check and approve everything before it is sent, and that Humanitas and the volunteer are not liable, as I explained?</p>' +
+      '<p class="wie">Participant</p><p>"Yes, I agree."</p>' +
+      '<p class="wie">Volunteer</p><p>Thank you. Your verbal agreement with the cooperation agreement has now been recorded.</p>' +
+      '<p class="wie">Stop daarna de opname</p>'
+  }
+};
 function opVul() {
   const nu = { nl: new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }), en: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) };
   const dat = (op.taal === "en") ? nu.en : nu.nl;
@@ -501,29 +609,85 @@ function opVul() {
 }
 function zetTaal(code) {
   if (!TAAL_NL.d1) { TAAL_NL.d1 = $("tk1t").innerHTML; TAAL_NL.d2 = $("tk2t").innerHTML; }
-  const t = (code !== "nl" && TAAL_TEKST[code]) ? TAAL_TEKST[code] : TAAL_NL;
-  if (!(code !== "nl" && TAAL_TEKST[code])) code = "nl";
+  let t, talen;
+  if (op.soort === "s") {
+    if (!TEKST_S[code]) code = "nl";
+    t = TEKST_S[code]; talen = Object.keys(TEKST_S);
+  } else {
+    t = (code !== "nl" && TAAL_TEKST[code]) ? TAAL_TEKST[code] : TAAL_NL;
+    if (!(code !== "nl" && TAAL_TEKST[code])) code = "nl";
+    talen = ["nl"].concat(Object.keys(TAAL_TEKST));
+  }
   op.taal = code;
   $("tk1t").innerHTML = t.d1; $("tk2t").innerHTML = t.d2;
   const kn = $("tkKnoppen"); kn.textContent = "";
-  ["nl"].concat(Object.keys(TAAL_TEKST)).forEach(c => {
+  talen.forEach(c => {
     const b = document.createElement("button"); b.type = "button"; b.className = "tk" + (c === code ? " aan" : ""); b.textContent = TAAL_NAAM[c] || c;
     b.addEventListener("click", () => zetTaal(c)); kn.append(b);
   });
   opVul();
 }
+// lijst 312: nalopen-scherm: toestemming (z) en/of samenwerkingsovereenkomst belasting (s); altijd door naar de terugkoppeling
 function toonOpname(g, dn) {
   const p = dn.split(" - Ref ");
-  op.g = g; op.dn = dn; op.hv = p[1] || ""; op.naam = p[0];
-  $("opRefTekst").textContent = dn;
+  op.g = g; op.dn = dn; op.hv = p[1] || ""; op.naam = p[0]; op.soort = "t";
+  $("opRefTekst").textContent = dn; $("opFotoRefTekst").textContent = dn;
   $("opNaam").textContent = p[0];
-  const code = (g.l && g.l[dn]) ? String(g.l[dn]) : "nl";   // voertaal van de deelnemer (alleen als die niet Nederlands is), uit Excel
-  $("tkVoertaal").textContent = TAAL_VOERTAAL[code] || "Nederlands";
-  zetTaal(code);
-  ["opVerder", "opKiesTekenen", "opOverslaan"].forEach(id => { const a = $(id); a.href = formLink(g.v, dn); a.target = "_blank"; a.rel = "noopener"; a.onclick = () => naFormulier(g); });
+  ["opVerder", "opVerderKeuze"].forEach(id => { const a = $(id); a.href = formLink(g.v, dn); a.target = "_blank"; a.rel = "noopener"; a.onclick = () => naFormulier(g); });
+  toonKeuze();
+}
+function toonKeuze() {
+  const g = op.g, dn = op.dn;
+  $("blokT").classList.toggle("verborgen", !(Array.isArray(g.z) && g.z.indexOf(dn) >= 0));
+  $("blokS").classList.toggle("verborgen", !(Array.isArray(g.s) && g.s.indexOf(dn) >= 0));
+  $("opKop").firstChild.textContent = "Eerst even nalopen: "; $("opTerug").innerHTML = "&larr; Terug naar de lijst";
+  $("opFotoKlaar").classList.add("verborgen");
   $("opKeuze").classList.remove("verborgen"); $("opWerk").classList.add("verborgen");
   opReset(); toon("opname"); window.scrollTo(0, 0);
 }
+function kiesOpname(soort) {
+  op.soort = soort;
+  const code = (op.g.l && op.g.l[op.dn]) ? String(op.g.l[op.dn]) : "nl";   // voertaal van de deelnemer (alleen als die niet Nederlands is), uit Excel
+  $("tkVoertaal").textContent = TAAL_VOERTAAL[code] || "Nederlands";
+  zetTaal(code);
+  $("opKop").firstChild.textContent = soort === "s" ? "Overeenkomst belasting vastleggen: " : "Toestemming vastleggen: "; $("opTerug").innerHTML = "&larr; Terug naar nalopen";
+  opReset();
+  $("opKeuze").classList.add("verborgen"); $("opWerk").classList.remove("verborgen"); window.scrollTo(0, 0);
+}
+// getekend op papier: foto (of pdf) kiezen en delen; onderwerp = kenmerk met Ref, zodat Excel het bij de juiste deelnemer zet
+let fotoSoort = "t";
+function fotoKenmerk() { return (fotoSoort === "s" ? "Samenwerkingsovereenkomst getekend" : "Toestemmingsverklaring getekend") + " - Ref " + op.hv + (op.naam ? " (" + op.naam + ")" : ""); }
+function fotoMeld(t) { $("opFotoMelding").textContent = t; }
+function kiesFoto(soort) {
+  fotoSoort = soort;
+  $("opFotoTitel").textContent = soort === "s" ? "Getekende overeenkomst sturen" : "Getekende verklaring sturen";
+  fotoMeld("Kies of maak een foto van het getekende papier (alle pagina's met de handtekening).");
+  $("opFotoKlaar").classList.remove("verborgen");
+  $("opFotoKies").value = ""; $("opFotoKies").click();
+}
+$("opFotoKies").onchange = () => {
+  const f = $("opFotoKies").files && $("opFotoKies").files[0];
+  if (!f) { fotoMeld("Geen foto gekozen."); return; }
+  const titel = fotoKenmerk();
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], title: titel, text: titel + ", vrijwilliger " + op.g.v }).then(() => {
+      fotoMeld("Gedeeld. Is de mail aan de coördinator verzonden? Verwijder de foto dan van deze telefoon.");
+    }).catch(e => {
+      fotoMeld(e && e.name === "AbortError" ? "Delen geannuleerd." : "Delen lukte niet. Mail de foto zelf aan de coördinator met als onderwerp: " + titel);
+    });
+  } else {
+    fotoMeld("Delen kan niet in deze browser. Mail de foto zelf aan de coördinator met als onderwerp: " + titel);
+  }
+};
+$("opFotoRef").onclick = () => {
+  const t = fotoKenmerk();
+  try { navigator.clipboard.writeText(t).then(() => fotoMeld("Gekopieerd: " + t + ". Plak het in het onderwerp of het bericht."), () => fotoMeld("Kopiëren lukte niet. Het kenmerk is: " + t)); }
+  catch (e) { fotoMeld("Kopiëren lukte niet. Het kenmerk is: " + t); }
+};
+$("opFotoT").onclick = () => kiesFoto("t");
+$("opFotoS").onclick = () => kiesFoto("s");
+$("opKiesOpnameS").onclick = () => kiesOpname("s");
+$("opNogIets").onclick = () => toonKeuze();
 function opKiesMime() {
   if (!window.MediaRecorder) return null;
   const k = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
@@ -556,7 +720,7 @@ function opKlaar() {
   const type = (op.mime || "audio/webm").split(";")[0];
   const blob = new Blob(op.stukken, { type: type });
   const duur = opMm((Date.now() - op.t0) / 1000);
-  const naam = "Toestemming-" + (op.hv || "HV") + "-" + new Date().toISOString().slice(0, 10) + ".wav";
+  const naam = (op.soort === "s" ? "Overeenkomst-" : "Toestemming-") + (op.hv || "HV") + "-" + new Date().toISOString().slice(0, 10) + ".wav";
   if (op.url) URL.revokeObjectURL(op.url);
   op.url = URL.createObjectURL(blob); $("opSpeler").src = op.url; op.bestand = null;
   $("opBalk").style.position = "static";   // na de opname geen vastgeplakte balk: de knoppen Mailen en Opslaan moeten in beeld kunnen
@@ -572,8 +736,8 @@ function opKlaar() {
     $("opmelding").textContent = "Omzetten lukte niet (" + (e && e.name ? e.name : "onbekend") + "). Neem de opname opnieuw op, of laat de deelnemer op papier tekenen.";
   });
 }
-$("opTerug").onclick = () => { opReset(); toon("lijst"); };
-$("opKiesOpname").onclick = () => { $("opKeuze").classList.add("verborgen"); $("opWerk").classList.remove("verborgen"); window.scrollTo(0, 0); };
+$("opTerug").onclick = () => { if (!$("opWerk").classList.contains("verborgen")) { toonKeuze(); return; } opReset(); toon("lijst"); };
+$("opKiesOpname").onclick = () => kiesOpname("t");
 $("opOpnieuw").onclick = () => opReset();
 $("opStart").onclick = () => {
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { opStatus("Opnemen werkt niet in deze browser. Probeer Chrome of Safari, of laat de deelnemer op papier tekenen."); return; }
@@ -623,6 +787,80 @@ $("opBewaar").onclick = () => {
   a.href = u; a.download = op.bestand.name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 10000);
   opMeld("Opgeslagen als " + op.bestand.name + " (kijk bij Downloads of Bestanden). Mail dit bestand aan de coördinator, met " + op.hv + " in het onderwerp.");
+};
+
+// ---- kenniscentrum (lijst 312): antwoorden uit de Kennisbank in Excel (g.kb = [[onderwerp, vraag, antwoord], ...]) ----
+// Zonder contactgegevens (die lopen via Willem) en zonder de Excel-werkwijze. Vraag stellen en iets doorgeven gaat per mail aan Willem.
+const kb = { g: null, cat: "" };
+function kbLinks(el, tekst) {   // maakt www.-adressen en websites klikbaar, de rest blijft gewone tekst
+  const re = /((?:https?:\/\/|www\.)[^\s,;)]+[^\s,;).])/gi;
+  let i = 0, m;
+  while ((m = re.exec(tekst))) {
+    el.append(tekst.slice(i, m.index));
+    const a = document.createElement("a"); a.href = /^http/i.test(m[1]) ? m[1] : "https://" + m[1]; a.target = "_blank"; a.rel = "noopener"; a.textContent = m[1];
+    el.append(a); i = m.index + m[1].length;
+  }
+  el.append(tekst.slice(i));
+}
+function kbItems() { return (kb.g && Array.isArray(kb.g.kb)) ? kb.g.kb.filter(x => Array.isArray(x) && x.length >= 3) : []; }
+function kbToon() {
+  const q = $("kbZoek").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const box = $("kbLijst"); box.innerHTML = "";
+  const items = kbItems().filter(x => (!kb.cat || x[0] === kb.cat) && q.every(w => (x[1] + " " + x[2] + " " + x[0]).toLowerCase().indexOf(w) >= 0));
+  items.forEach(x => {
+    const d = document.createElement("div"); d.className = "kv";
+    const b = document.createElement("button"); b.type = "button";
+    const v = document.createElement("span"); v.textContent = x[1];
+    const p = document.createElement("span"); p.textContent = "+";
+    b.append(v, p);
+    const a = document.createElement("div"); a.className = "a verborgen"; kbLinks(a, String(x[2]));
+    if (!kb.cat) { const c = document.createElement("span"); c.className = "c"; c.textContent = x[0]; a.append(c); }
+    b.onclick = () => { const dicht = a.classList.toggle("verborgen"); p.textContent = dicht ? "+" : "−"; };
+    d.append(b, a); box.append(d);
+  });
+  if (!kbItems().length) $("kbInfo").textContent = "Het kenniscentrum wordt nog gevuld. Stel je vraag hieronder.";
+  else if (!items.length) $("kbInfo").textContent = "Niets gevonden. Probeer een ander woord, kies Alles, of stel je vraag hieronder.";
+  else $("kbInfo").textContent = items.length + (items.length === 1 ? " antwoord" : " antwoorden") + ". Tik op een vraag voor het antwoord. Twijfel je? Overleg met Willem.";
+}
+function kbChips() {
+  const box = $("kbChips"); box.innerHTML = "";
+  const cats = [];
+  kbItems().forEach(x => { if (cats.indexOf(x[0]) < 0) cats.push(x[0]); });
+  [""].concat(cats).forEach(c => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c || "Alles"; b.className = c === kb.cat ? "aan" : "";
+    b.onclick = () => { kb.cat = c; kbChips(); kbToon(); };
+    box.append(b);
+  });
+}
+function toonKennis(g) {
+  kb.g = g; kb.cat = "";
+  $("kbZoek").value = ""; $("kbVraagFout").textContent = ""; $("kbDoorFout").textContent = "";
+  const sel = $("kbDn"); sel.innerHTML = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Over welke deelnemer?"; sel.append(o0);
+  (g.d || []).forEach(dn => { const o = document.createElement("option"); o.value = dn; o.textContent = dn.replace(" - Ref ", " · "); sel.append(o); });
+  kbChips(); kbToon(); toon("kennis"); window.scrollTo(0, 0);
+}
+function kbMail(onderwerp, tekst) {
+  const url = "mailto:" + AFMELD_MAIL + "?subject=" + encodeURIComponent(onderwerp) + "&body=" + encodeURIComponent(tekst);
+  window.__laatsteMail = url;
+  if (!window.__geenMailto) location.href = url;
+}
+$("kbZoek").oninput = () => kbToon();
+$("kbTerug").onclick = () => { lijst(kb.g); };
+$("kbVraagMail").onclick = () => {
+  const v = $("kbVraag").value.trim();
+  if (!v) { $("kbVraagFout").textContent = "Typ eerst je vraag."; return; }
+  $("kbVraagFout").textContent = "";
+  kbMail("Vraag kenniscentrum (" + kb.g.v + ")", "Vraag voor het kenniscentrum van " + kb.g.v + ":\n\n" + v + "\n");
+};
+$("kbDoorMail").onclick = () => {
+  const dn = $("kbDn").value, org = $("kbOrg").value, t = $("kbDoor").value.trim();
+  if (!dn) { $("kbDoorFout").textContent = "Kies eerst de deelnemer."; return; }
+  if (!org) { $("kbDoorFout").textContent = "Kies aan wie het moet."; return; }
+  if (!t) { $("kbDoorFout").textContent = "Typ wat er moet gebeuren."; return; }
+  $("kbDoorFout").textContent = "";
+  const p = dn.split(" - Ref ");
+  kbMail("Doorgeven aan organisatie - Ref " + (p[1] || "") + " (" + p[0] + ")", "Vrijwilliger: " + kb.g.v + "\nDeelnemer: " + dn + "\nAan wie: " + org + "\n\nWat moet er gebeuren:\n" + t + "\n");
 };
 
 // ---- vaste link (v3): de link bevat alleen een token; de lijst staat versleuteld in data/<token>.json ----
